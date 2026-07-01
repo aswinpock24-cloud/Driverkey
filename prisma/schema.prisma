@@ -1,0 +1,46 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Driver {
+  id              String   @id @default(uuid())
+  name            String
+  phone           String   @default("")
+  vehicleNumber   String   @default("")
+  vehicleType     String   @default("Sedan")
+  status          String   @default("OFF_DUTY")
+  shift           String   @default("MORNING")
+  currentLocation String   @default("HQ")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  trips           Trip[]
+}
+
+model Hotel {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  group     String   @default("Hotel Group A")
+  createdAt DateTime @default(now())
+}
+
+model Trip {
+  id             String    @id @default(uuid())
+  type           String    @default("DEPARTURE")
+  passengerName  String
+  passengerCount Int       @default(1)
+  fromHotel      String
+  toHotel        String
+  pickupTime     DateTime
+  flightTime     DateTime?
+  status         String    @default("ASSIGNED")
+  driverId       String?
+  driver         Driver?   @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  notes          String    @default("")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
